@@ -2,9 +2,11 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"syscall"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -55,7 +57,9 @@ func (s *Server) refereeWsHandler(w http.ResponseWriter, r *http.Request) {
 
 		if len(refereeData) != 0 {
 			if err = conn.WriteMessage(websocket.BinaryMessage, refereeData); err != nil {
-				log.Printf("Failed to write to referee socket: %v\n", err)
+				if !errors.Is(err, syscall.EPIPE) && !errors.Is(err, syscall.ECONNRESET) {
+					log.Printf("Failed to write to referee socket: %v\n", err)
+				}
 				return
 			}
 		}

@@ -5,7 +5,7 @@
         <tr v-for="(gameEvent, index) in gameEvents" :key="index">
           <td>{{ formatTimestamp(gameEvent.createdTimestamp) }}</td>
           <td v-html="formatTeamFromGameEvent(gameEvent)"></td>
-          <td v-html="formatGameEvent(gameEvent)"></td>
+          <td>{{ formatGameEvent(gameEvent) }}</td>
           <td class="originIndicator">
             <img
               class="origin-icon"

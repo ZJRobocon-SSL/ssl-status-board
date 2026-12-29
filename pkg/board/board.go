@@ -42,6 +42,8 @@ func (b *Board) handlingMessage(data []byte, _ *net.UDPAddr) {
 }
 
 func (b *Board) RefereeData() []byte {
+	b.mutex.Lock()
+	defer b.mutex.Unlock()
 	return b.refereeData
 }
 

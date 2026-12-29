@@ -53,7 +53,7 @@ import MatchTime from '@/components/MatchTime.vue'
 import SubstitutionTime from '@/components/SubstitutionTime.vue'
 import { Referee_Command } from '@/proto/ssl_gc_referee_message_pb'
 import { Team } from '@/proto/ssl_gc_common_pb'
-import { mapStageToText, mapCommandToText } from '@/helpers/texts'
+import { mapStageToText, mapCommandToText, commandTeam } from '@/helpers/texts'
 
 const refereeStore = useRefereeStore()
 
@@ -105,33 +105,8 @@ const timeoutTime = computed(() => {
   return 0
 })
 
-const commandForBlue = computed(() => {
-  switch (refereeStore.refereeMsg.command) {
-    case Referee_Command.PREPARE_KICKOFF_BLUE:
-    case Referee_Command.PREPARE_PENALTY_BLUE:
-    case Referee_Command.DIRECT_FREE_BLUE:
-    case Referee_Command.INDIRECT_FREE_BLUE:
-    case Referee_Command.TIMEOUT_BLUE:
-    case Referee_Command.GOAL_BLUE:
-    case Referee_Command.BALL_PLACEMENT_BLUE:
-      return true
-  }
-  return false
-})
-
-const commandForYellow = computed(() => {
-  switch (refereeStore.refereeMsg.command) {
-    case Referee_Command.PREPARE_KICKOFF_YELLOW:
-    case Referee_Command.PREPARE_PENALTY_YELLOW:
-    case Referee_Command.DIRECT_FREE_YELLOW:
-    case Referee_Command.INDIRECT_FREE_YELLOW:
-    case Referee_Command.TIMEOUT_YELLOW:
-    case Referee_Command.GOAL_YELLOW:
-    case Referee_Command.BALL_PLACEMENT_YELLOW:
-      return true
-  }
-  return false
-})
+const commandForBlue = computed(() => commandTeam(refereeStore.refereeMsg.command) === Team.BLUE)
+const commandForYellow = computed(() => commandTeam(refereeStore.refereeMsg.command) === Team.YELLOW)
 
 const stageTimeLeft = computed(() => {
   return refereeStore.refereeMsg.stageTimeLeft || 0n
@@ -173,11 +148,10 @@ const stageTimeLeft = computed(() => {
 .highlight-command {
   transition: background-color 500ms ease;
   border-radius: 0.5em;
-  padding: 0.3em;
+  padding: 0.45em 0.3em;
   margin: 0.3em 1em;
   align-self: stretch;
-  flex-shrink: 1;
-  min-height: 0;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;

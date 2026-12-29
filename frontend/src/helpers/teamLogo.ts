@@ -29,6 +29,22 @@ export const normalizeTeamName = (value: string): string =>
     .replace(/\s+/g, '')
     .trim()
 
+// Prefer the longest prefix, e.g. 宁波大学科学技术学院 before 宁波大学.
+const schools = [...knownLogos]
+  .filter(name => /大学$|学院$/.test(name))
+  .sort((a, b) => b.length - a.length)
+
+export const splitSchoolName = (name: string) => {
+  const normalized = normalizeTeamName(name)
+  const school = schools.find(prefix => normalized.startsWith(prefix))
+  if (!school || normalized === school) return null
+
+  // Locate the boundary in the original string, including any embedded spaces.
+  let end = 0
+  while (end < name.length && normalizeTeamName(name.slice(0, end)) !== school) end++
+  return { school: name.slice(0, end).trim(), team: name.slice(end).trim() }
+}
+
 export const getTeamLogoUrl = (teamName: string): string => {
   const normalizedTeamName = normalizeTeamName(teamName)
 

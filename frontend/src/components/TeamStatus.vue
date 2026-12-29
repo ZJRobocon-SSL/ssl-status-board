@@ -3,8 +3,13 @@
     <div
       :class="{ 'team-yellow': color === 'yellow', 'team-blue': color === 'blue' }"
       class="team-name"
+      ref="nameBox"
     >
-      <div class="team-name-text">{{ team?.name || 'Team' }}</div>
+      <span v-if="parts" ref="schoolMeasure" class="school-measure" aria-hidden="true">{{ parts.school }}</span>
+      <div class="team-name-text">
+        <template v-if="parts && schoolWidth > 0 && schoolWidth <= availableWidth">{{ parts.school }}<br>{{ parts.team }}</template>
+        <template v-else>{{ team?.name || 'Team' }}</template>
+      </div>
     </div>
 
     <img :src="logoUrl" alt="team logo" class="team-logo"/>
@@ -36,9 +41,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import type {Referee_TeamInfo} from '@/proto/ssl_gc_referee_message_pb'
-import {getTeamLogoUrl} from '@/helpers/teamLogo'
+import { getTeamLogoUrl, splitSchoolName } from '@/helpers/teamLogo'
 import StatusCard from './StatusCard.vue'
 import CardTime from './CardTime.vue'
 
@@ -46,6 +52,10 @@ const props = defineProps<{
   color: 'yellow' | 'blue'
   team?: Referee_TeamInfo
 }>()
+
+const parts = computed(() => splitSchoolName(props.team?.name || ''))
+const { width: availableWidth } = useElementSize(useTemplateRef('nameBox'))
+const { width: schoolWidth } = useElementSize(useTemplateRef('schoolMeasure'))
 
 const logoUrl = computed(() => {
   return getTeamLogoUrl(props.team?.name || '')
@@ -66,7 +76,15 @@ const activeTimers = computed(() => {
   overflow: hidden;
 }
 
+.school-measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .team-name {
+  position: relative;
+  width: 100%;
   margin-top: 4px;
   margin-bottom: 4px;
   display: flex;

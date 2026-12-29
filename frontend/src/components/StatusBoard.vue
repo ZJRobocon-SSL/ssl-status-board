@@ -76,6 +76,8 @@ const statusMessageHtml = computed(() => {
 }
 
 .match-status-container {
+  font-size: min(2.8vw, 4.5vh);
+  line-height: 1.2;
   flex-grow: 0.4;
   flex-basis: 60%;
   display: flex;

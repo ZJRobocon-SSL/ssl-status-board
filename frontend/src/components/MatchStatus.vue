@@ -173,11 +173,10 @@ const stageTimeLeft = computed(() => {
 .highlight-command {
   transition: background-color 500ms ease;
   border-radius: 0.5em;
-  padding: 0.3em;
+  padding: 0.45em 0.3em;
   margin: 0.3em 1em;
   align-self: stretch;
-  flex-shrink: 1;
-  min-height: 0;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;

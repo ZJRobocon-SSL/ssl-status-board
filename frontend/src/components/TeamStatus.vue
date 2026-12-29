@@ -8,7 +8,7 @@
       <span v-if="parts" ref="schoolMeasure" class="school-measure" aria-hidden="true">{{ parts.school }}</span>
       <div class="team-name-text">
         <template v-if="parts && schoolWidth > 0 && schoolWidth <= availableWidth">{{ parts.school }}<br>{{ parts.team }}</template>
-        <template v-else>{{ team?.name || 'Team' }}</template>
+        <template v-else>{{ team?.name || (color === 'yellow' ? 'Yellow' : 'Blue') }}</template>
       </div>
     </div>
 

@@ -27,8 +27,8 @@ const props = defineProps<{
 }>()
 
 const label = computed(() => {
-  if (props.team.botSubstitutionAllowed) return 'Substitution Active'
-  if (props.team.botSubstitutionIntent) return 'Substitution Requested'
+  if (props.team.botSubstitutionAllowed) return '允许换车'
+  if (props.team.botSubstitutionIntent) return '已请求换车'
   return ''
 })
 

@@ -7,18 +7,18 @@ import {
 } from '@/proto/ssl_gc_game_event_pb'
 
 const stageToText = new Map<Referee_Stage, string>([
-  [Referee_Stage.NORMAL_FIRST_HALF_PRE, '比赛准备阶段'],
+  [Referee_Stage.NORMAL_FIRST_HALF_PRE, '上半场准备'],
   [Referee_Stage.NORMAL_FIRST_HALF, '上半场'],
   [Referee_Stage.NORMAL_HALF_TIME, '中场休息'],
   [Referee_Stage.NORMAL_SECOND_HALF_PRE, '下半场准备'],
   [Referee_Stage.NORMAL_SECOND_HALF, '下半场'],
-  [Referee_Stage.EXTRA_TIME_BREAK, '加时赛休息'],
-  [Referee_Stage.EXTRA_FIRST_HALF_PRE, '上半场（加时赛）准备'],
-  [Referee_Stage.EXTRA_FIRST_HALF, '上半场（加时赛）'],
-  [Referee_Stage.EXTRA_HALF_TIME, '中场休息（加时赛）'],
-  [Referee_Stage.EXTRA_SECOND_HALF_PRE, '下半场（加时赛）准备'],
-  [Referee_Stage.EXTRA_SECOND_HALF, '下半场（加时赛）'],
-  [Referee_Stage.PENALTY_SHOOTOUT_BREAK, '点球大战准备'],
+  [Referee_Stage.EXTRA_TIME_BREAK, '加时赛前休息'],
+  [Referee_Stage.EXTRA_FIRST_HALF_PRE, '加时赛上半场准备'],
+  [Referee_Stage.EXTRA_FIRST_HALF, '加时赛上半场'],
+  [Referee_Stage.EXTRA_HALF_TIME, '加时赛中场休息'],
+  [Referee_Stage.EXTRA_SECOND_HALF_PRE, '加时赛下半场准备'],
+  [Referee_Stage.EXTRA_SECOND_HALF, '加时赛下半场'],
+  [Referee_Stage.PENALTY_SHOOTOUT_BREAK, '点球大战前休息'],
   [Referee_Stage.PENALTY_SHOOTOUT, '点球大战'],
   [Referee_Stage.POST_GAME, '比赛结束'],
 ])
@@ -28,311 +28,221 @@ export const mapStageToText = (stage: Referee_Stage): string => {
   if (text !== undefined) {
     return text
   }
-  return `未知的比赛阶段: ${stage}`
+  return `未知比赛阶段：${stage}`
 }
 
-const commandToText = new Map<Referee_Command, string>([
-  [Referee_Command.HALT, 'Game Halt'],
-  [Referee_Command.STOP, 'Stop Game'],
-  [Referee_Command.NORMAL_START, 'Normal Start'],
-  [Referee_Command.FORCE_START, 'Force Start'],
-  [Referee_Command.PREPARE_KICKOFF_YELLOW, 'Kickoff'],
-  [Referee_Command.PREPARE_KICKOFF_BLUE, 'Kickoff'],
-  [Referee_Command.PREPARE_PENALTY_YELLOW, 'Penalty Kick'],
-  [Referee_Command.PREPARE_PENALTY_BLUE, 'Penalty Kick'],
-  [Referee_Command.DIRECT_FREE_YELLOW, 'Direct Kick'],
-  [Referee_Command.DIRECT_FREE_BLUE, 'Direct Kick'],
-  [Referee_Command.INDIRECT_FREE_YELLOW, 'Indirect Kick'],
-  [Referee_Command.INDIRECT_FREE_BLUE, 'Indirect Kick'],
-  [Referee_Command.TIMEOUT_YELLOW, 'Timeout'],
-  [Referee_Command.TIMEOUT_BLUE, 'Timeout'],
-  [Referee_Command.GOAL_YELLOW, 'Goal'],
-  [Referee_Command.GOAL_BLUE, 'Goal'],
-  [Referee_Command.BALL_PLACEMENT_YELLOW, 'Ball Placement'],
-  [Referee_Command.BALL_PLACEMENT_BLUE, 'Ball Placement'],
+const commands = new Map<Referee_Command, { label: string; team?: Team }>([
+  [Referee_Command.HALT, { label: 'HALT' }],
+  [Referee_Command.STOP, { label: 'Stop' }],
+  [Referee_Command.NORMAL_START, { label: 'Normal Start' }],
+  [Referee_Command.FORCE_START, { label: 'Force Start' }],
+  [Referee_Command.PREPARE_KICKOFF_YELLOW, { label: 'Kickoff', team: Team.YELLOW }],
+  [Referee_Command.PREPARE_KICKOFF_BLUE, { label: 'Kickoff', team: Team.BLUE }],
+  [Referee_Command.PREPARE_PENALTY_YELLOW, { label: 'Penalty Kick', team: Team.YELLOW }],
+  [Referee_Command.PREPARE_PENALTY_BLUE, { label: 'Penalty Kick', team: Team.BLUE }],
+  [Referee_Command.DIRECT_FREE_YELLOW, { label: 'FreeKick', team: Team.YELLOW }],
+  [Referee_Command.DIRECT_FREE_BLUE, { label: 'FreeKick', team: Team.BLUE }],
+  [Referee_Command.INDIRECT_FREE_YELLOW, { label: 'Indirect FreeKick', team: Team.YELLOW }],
+  [Referee_Command.INDIRECT_FREE_BLUE, { label: 'Indirect FreeKick', team: Team.BLUE }],
+  [Referee_Command.TIMEOUT_YELLOW, { label: 'Timeout', team: Team.YELLOW }],
+  [Referee_Command.TIMEOUT_BLUE, { label: 'Timeout', team: Team.BLUE }],
+  [Referee_Command.GOAL_YELLOW, { label: 'Goal', team: Team.YELLOW }],
+  [Referee_Command.GOAL_BLUE, { label: 'Goal', team: Team.BLUE }],
+  [Referee_Command.BALL_PLACEMENT_YELLOW, { label: 'Ball Placement', team: Team.YELLOW }],
+  [Referee_Command.BALL_PLACEMENT_BLUE, { label: 'Ball Placement', team: Team.BLUE }],
 ])
 
-export const mapCommandToText = (command: Referee_Command): string => {
-  const text = commandToText.get(command)
-  if (text !== undefined) {
-    return text
-  }
-  return `未知命令: ${command}`
+export const commandTeam = (command: Referee_Command) => commands.get(command)?.team
+
+export const mapCommandToText = (command: Referee_Command) =>
+  commands.get(command)?.label ?? `未知指令：${command}`
+
+const teamName = (team: Team) =>
+  team === Team.BLUE ? 'Blue' : team === Team.YELLOW ? 'Yellow' : '未知队伍'
+
+const formatTeam = (team: Team) => {
+  if (team === Team.UNKNOWN) return '未知队伍'
+  const color = team === Team.BLUE ? 'blue' : 'yellow'
+  return `<span class="team-${color}">${teamName(team)}</span>`
 }
 
-const oppositeTeam = (team: Team): Team => {
-  if (team === Team.BLUE) {
-    return Team.YELLOW
-  } else if (team === Team.YELLOW) {
-    return Team.BLUE
-  }
-  return Team.UNKNOWN
-}
-
-const formatTeam = (team: Team): string => {
-  if (team === Team.BLUE) {
-    return '<span class="team-blue">Blue</span>'
-  } else if (team === Team.YELLOW) {
-    return '<span class="team-yellow">Yellow</span>'
-  }
-  return 'Unknown'
-}
-
-const teamAndBot = (event: { byTeam?: Team; byBot?: number }): string => {
-  if (event.byTeam === undefined) {
-    return ''
-  }
-  if (event.byBot === undefined || !event.hasOwnProperty('byBot')) {
-    return formatTeam(event.byTeam)
-  }
-  return formatTeam(event.byTeam) + ' ' + event.byBot
-}
-
-const radToDeg = (rad: number): string => {
-  return Math.ceil((rad * 180) / Math.PI) + '°'
-}
-
-const velocity = (v: number): string => {
-  return Number(Math.ceil(v * 10) / 10).toFixed(1) + 'm/s'
-}
-
-const distance = (v: number): string => {
-  return Number(Math.ceil(v * 100) / 100).toFixed(2) + 'm'
-}
-
-const seconds = (v: number): string => {
-  return Number(Math.ceil(v * 10) / 10).toFixed(1) + 's'
-}
-
-function appendCrashDetails(
-  event: GameEvent_BotCrashDrawn | GameEvent_BotCrashUnique,
-  text: string,
-) {
-  const crashSpeed = event.crashSpeed
-  const crashAngle = event.crashAngle
-  const speedDiff = event.speedDiff
-  if (crashSpeed > 0) {
-    text += ` with ${velocity(crashSpeed)}`
-  }
-  if (crashAngle > 0) {
-    text += ` @ ${radToDeg(crashAngle)}`
-  }
-  if (speedDiff > 0) {
-    text += ` (Δ ${velocity(speedDiff)})`
-  }
-  return text
-}
-
-export const mapGameEventToText = (gameEvent: GameEvent): string => {
-  if (!gameEvent.event) {
-    return '无法识别的比赛事件'
-  }
-
-  switch (gameEvent.event.case) {
-    case 'noProgressInGame':
-      return `${seconds(gameEvent.event.value.time)}内无进展`
-    case 'placementFailed': {
-      const event = gameEvent.event.value
-      if (event.nearestOwnBotDistance != null) {
-        return (
-          `${teamAndBot(event)} 放球失败 ` +
-          ` (剩余${distance(event.remainingDistance)}，` +
-          `最近己方机器人距离${distance(event.nearestOwnBotDistance)})`
-        )
-      }
-      return (
-        `${teamAndBot(event)} 放球失败 ` +
-        ` (剩余${distance(event.remainingDistance)})`
-      )
-    }
-    case 'placementSucceeded': {
-      const event = gameEvent.event.value
-      return (
-        `${teamAndBot(event)} 成功放球 ` +
-        `距离${distance(event.distance)} ` +
-        `耗时${seconds(event.timeTaken)} ` +
-        `精度${distance(event.precision)}`
-      )
-    }
-    case 'botSubstitution':
-      return `${teamAndBot(gameEvent.event.value)} 进行机器人更换`
-    case 'excessiveBotSubstitution':
-      return `${teamAndBot(gameEvent.event.value)} 更换机器人次数过多`
-    case 'tooManyRobots': {
-      const event = gameEvent.event.value
-      return (
-        `${teamAndBot(event)} 场上有${event.numRobotsOnField}个机器人，` +
-        `但只允许存在${event.numRobotsAllowed}个`
-      )
-    }
-    case 'ballLeftFieldTouchLine':
-      return `${teamAndBot(gameEvent.event.value)} 将球踢出边线`
-    case 'ballLeftFieldGoalLine':
-      return `${teamAndBot(gameEvent.event.value)} 将球踢出底线`
-    case 'possibleGoal':
-      return `${teamAndBot(gameEvent.event.value)} 存在待确认的进球`
-    case 'goal':
-      return `${teamAndBot(gameEvent.event.value)} 进球有效`
-    case 'invalidGoal': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 进球无效：${event.message}`
-    }
-    case 'aimlessKick':
-      return `${teamAndBot(gameEvent.event.value)} 无意义射门`
-    case 'keeperHeldBall': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 守门员清球超时${seconds(event.duration)}`
-    }
-    case 'attackerDoubleTouchedBall':
-      return `${teamAndBot(gameEvent.event.value)} 二次触球`
-    case 'attackerTouchedBallInDefenseArea':
-      return `${teamAndBot(gameEvent.event.value)} 在对方禁区触球`
-    case 'botDribbledBallTooFar':
-      return `${teamAndBot(gameEvent.event.value)} 带球过度`
-    case 'botKickedBallTooFast': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 踢球速度过快(${velocity(event.initialBallSpeed)})`
-    }
-    case 'attackerTooCloseToDefenseArea': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 距离对方禁区过近(${distance(event.distance)})`
-    }
-    case 'botInterferedPlacement':
-      return `${teamAndBot(gameEvent.event.value)} 干扰放球`
-    case 'botCrashDrawn': {
-      const event = gameEvent.event.value
-      const text = `蓝队机器人${event.botBlue}和黄队机器人${event.botYellow}碰撞`
-      return appendCrashDetails(event, text)
-    }
-    case 'botCrashUnique': {
-      const event = gameEvent.event.value
-      const byTeam = event.byTeam
-      const otherTeam = oppositeTeam(byTeam)
-      const violator = event.violator
-      const victim = event.victim
-      const text = `${formatTeam(byTeam)} ${violator} 撞向 ${formatTeam(otherTeam)} ${victim}`
-      return appendCrashDetails(event, text)
-    }
-    case 'botPushedBot': {
-      const event = gameEvent.event.value
-      const byTeam = event.byTeam
-      const otherTeam = oppositeTeam(byTeam)
-      const violator = event.violator
-      const victim = event.victim
-      const dist = event.pushedDistance
-      let text = `${formatTeam(byTeam)} ${violator} 推挤 ${formatTeam(otherTeam)} ${victim}`
-      if (dist > 0) {
-        text += ` 距离${distance(dist)}`
-      }
-      return text
-    }
-    case 'botHeldBallDeliberately': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 护球 ${event.duration} s`
-    }
-    case 'botTippedOver':
-      return `${teamAndBot(gameEvent.event.value)} 翻倒`
-    case 'botDroppedParts':
-      return `${teamAndBot(gameEvent.event.value)} 掉落部件`
-    case 'botTooFastInStop': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 在停止阶段超速(${velocity(event.speed)})`
-    }
-    case 'defenderTooCloseToKickPoint': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 距离开球点过近(${distance(event.distance)})`
-    }
-    case 'defenderInDefenseArea': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 完全进入己方禁区触球(${distance(event.distance)})`
-    }
-    case 'multipleCards':
-      return `${teamAndBot(gameEvent.event.value)} 累计受牌`
-    case 'multipleFouls': {
-      const event = gameEvent.event.value
-      return (
-        `${teamAndBot(event)} 累计多次犯规：` +
-        event.causedGameEvents.map((cause: GameEvent) => mapGameEventToText(cause)).join('，')
-      )
-    }
-    case 'unsportingBehaviorMinor': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 轻微的违反体育精神的行为：${event.reason}`
-    }
-    case 'unsportingBehaviorMajor': {
-      const event = gameEvent.event.value
-      return `${teamAndBot(event)} 严重的违反体育精神的行为：${event.reason}`
-    }
-    case 'boundaryCrossing':
-      return `${teamAndBot(gameEvent.event.value)} 将球踢出场地边界`
-    case 'penaltyKickFailed': {
-      const event = gameEvent.event.value
-      const reason = event.reason != null ? '：' + event.reason : ''
-      return `${teamAndBot(event)} 点球失败${reason}`
-    }
-    case 'challengeFlag':
-      return `${teamAndBot(gameEvent.event.value)} 提出质疑`
-    case 'challengeFlagHandled': {
-      const event = gameEvent.event.value
-      if (event.accepted) {
-        return `${teamAndBot(event)} 的质疑被接受`
-      }
-      return `${teamAndBot(event)} 的质疑被驳回`
-    }
-    case 'emergencyStop':
-      return `${teamAndBot(gameEvent.event.value)} 发出紧急停止信号`
-    case 'attackerTouchedOpponentInDefenseArea' :
-      return `${teamAndBot(gameEvent.event.value)} 在对方禁区触碰对方机器人`
-    case 'defenderInDefenseAreaPartially' :
-      return `${teamAndBot(gameEvent.event.value)} 部分进入己方禁区触球`
-    default:
-      return '未知比赛事件'
-  }
-}
-
-const yellowTeam = '<span class="team-yellow">Yellow</span>'
-const blueTeam = '<span class="team-blue">Blue</span>'
-
-const commandWithTeamToText = new Map<Referee_Command, string>([
-  [Referee_Command.HALT, 'Halt'],
-  [Referee_Command.STOP, 'Stop'],
-  [Referee_Command.NORMAL_START, 'Normal Start'],
-  [Referee_Command.FORCE_START, 'Force Start'],
-  [Referee_Command.PREPARE_KICKOFF_YELLOW, `Kickoff for ${yellowTeam}`],
-  [Referee_Command.PREPARE_KICKOFF_BLUE, `Kickoff for ${blueTeam}`],
-  [Referee_Command.PREPARE_PENALTY_YELLOW, `Penalty Kick for ${yellowTeam}`],
-  [Referee_Command.PREPARE_PENALTY_BLUE, `Penalty Kick for ${blueTeam}`],
-  [Referee_Command.DIRECT_FREE_YELLOW, `Free Kick for ${yellowTeam}`],
-  [Referee_Command.DIRECT_FREE_BLUE, `Free Kick for ${blueTeam}`],
-  [Referee_Command.INDIRECT_FREE_YELLOW, `Free Kick for ${yellowTeam}`],
-  [Referee_Command.INDIRECT_FREE_BLUE, `Free Kick for ${blueTeam}`],
-  [Referee_Command.TIMEOUT_YELLOW, `Timeout for ${yellowTeam}`],
-  [Referee_Command.TIMEOUT_BLUE, `Timeout for ${blueTeam}`],
-  [Referee_Command.GOAL_YELLOW, `Goal for ${yellowTeam}`],
-  [Referee_Command.GOAL_BLUE, `Goal for ${blueTeam}`],
-  [Referee_Command.BALL_PLACEMENT_YELLOW, `Ball Placement for ${yellowTeam}`],
-  [Referee_Command.BALL_PLACEMENT_BLUE, `Ball Placement for ${blueTeam}`],
-])
-
-export const mapCommandWithTeamToText = (command: Referee_Command): string => {
-  const text = commandWithTeamToText.get(command)
-  if (text !== undefined) {
-    return text
-  }
-  return `unknown command: ${command}`
+export const mapCommandWithTeamToText = (command: Referee_Command) => {
+  const team = commandTeam(command)
+  const label = mapCommandToText(command)
+  return team == null ? label : `${formatTeam(team)} ${label}`
 }
 
 export const formatTeamFromGameEvent = (gameEvent: GameEvent): string => {
-  if (!gameEvent.event) return ''
-
   const event = gameEvent.event.value
-  if (!event || typeof event !== 'object') return ''
+  if (!event) return ''
+  return 'byTeam' in event ? formatTeam(event.byTeam) : '双方'
+}
 
-  // Check if the event has a byTeam property
-  const byTeam = 'byTeam' in event ? (event.byTeam as Team) : undefined
+// Optional protobuf fields inherit defaults. Only display values sent by the referee.
+const has = (event: object, key: string) => Object.prototype.hasOwnProperty.call(event, key)
+const bot = (event: object, key: string, id: number) => (has(event, key) ? `${id}号` : '')
+const distance = (v: number) => `${v.toFixed(2)} m`
+const velocity = (v: number) => `${v.toFixed(1)} m/s`
+const seconds = (v: number) => `${v.toFixed(1)} 秒`
 
-  if (byTeam === undefined) {
-    return '双方'
+function details(text: string, ...parts: (string | false)[]) {
+  const info = parts.filter(Boolean).join('，')
+  return info ? `${text}（${info}）` : text
+}
+
+function crashDetails(
+  event: GameEvent_BotCrashDrawn | GameEvent_BotCrashUnique,
+  text: string,
+  skipped = false,
+) {
+  return details(
+    text,
+    skipped && '已忽略',
+    has(event, 'crashSpeed') && `碰撞速度 ${velocity(event.crashSpeed)}`,
+    has(event, 'crashAngle') && `速度方向夹角 ${Math.round((event.crashAngle * 180) / Math.PI)}°`,
+    has(event, 'speedDiff') && `速度差 ${velocity(event.speedDiff)}`,
+  )
+}
+
+const withReason = (text: string, reason: string) => (reason ? `${text}：${reason}` : text)
+
+export const mapGameEventToText = (gameEvent: GameEvent): string => {
+  const { value } = gameEvent.event
+  const id = value && 'byBot' in value ? bot(value, 'byBot', value.byBot) : ''
+  const text = eventDescription(gameEvent)
+  if (!id) return text
+  if (
+    gameEvent.event.case === 'ballLeftFieldTouchLine' ||
+    gameEvent.event.case === 'ballLeftFieldGoalLine'
+  ) {
+    return details(text, `${id}最后触球`)
   }
-  return formatTeam(byTeam)
+  return `${id}：${text}`
+}
+
+function eventDescription(gameEvent: GameEvent): string {
+  const { case: kind, value: e } = gameEvent.event
+  switch (kind) {
+    case 'noProgressInGame':
+      return details('僵持', has(e, 'time') && seconds(e.time))
+    case 'placementFailed':
+      return details(
+        '放球失败',
+        has(e, 'remainingDistance') && `距目标点 ${distance(e.remainingDistance)}`,
+        has(e, 'nearestOwnBotDistance') &&
+          `最近的己方机器人距球 ${distance(e.nearestOwnBotDistance)}`,
+      )
+    case 'placementSucceeded':
+      return details(
+        '放球成功',
+        has(e, 'distance') && `放球距离 ${distance(e.distance)}`,
+        has(e, 'timeTaken') && `耗时 ${seconds(e.timeTaken)}`,
+        has(e, 'precision') && `位置误差 ${distance(e.precision)}`,
+      )
+    case 'botSubstitution':
+      return '机器人更换'
+    case 'excessiveBotSubstitution':
+      return '机器人更换次数超限'
+    case 'tooManyRobots':
+      return details(
+        '场上机器人超员',
+        has(e, 'numRobotsOnField') && `场上 ${e.numRobotsOnField} 台`,
+        has(e, 'numRobotsAllowed') && `允许 ${e.numRobotsAllowed} 台`,
+      )
+    case 'ballLeftFieldTouchLine':
+      return '边线出界'
+    case 'ballLeftFieldGoalLine':
+      return '底线出界'
+    case 'possibleGoal':
+      return '待确认的进球'
+    case 'goal':
+      return '进球有效'
+    case 'invalidGoal':
+      return withReason('进球无效', e.message)
+    case 'aimlessKick':
+      return '无意义射门'
+    case 'keeperHeldBall':
+      return details('守门员清球超时', has(e, 'duration') && seconds(e.duration))
+    case 'attackerDoubleTouchedBall':
+      return '二次触球'
+    case 'attackerTouchedBallInDefenseArea':
+      return '对方禁区内触球'
+    case 'botDribbledBallTooFar':
+      return '带球过度'
+    case 'botKickedBallTooFast':
+      return details('球速过快', has(e, 'initialBallSpeed') && velocity(e.initialBallSpeed))
+    case 'attackerTooCloseToDefenseArea':
+      return details('距对方禁区过近', has(e, 'distance') && distance(e.distance))
+    case 'botInterferedPlacement':
+      return '干扰放球'
+    case 'botCrashDrawn':
+      return crashDetails(
+        e,
+        `Blue 机器人${has(e, 'botBlue') ? e.botBlue : ''}和 Yellow 机器人${has(e, 'botYellow') ? e.botYellow : ''}碰撞`,
+      )
+    case 'botCrashUnique':
+    case 'botCrashUniqueSkipped': {
+      const opponent = e.byTeam === Team.BLUE ? 'Yellow' : e.byTeam === Team.YELLOW ? 'Blue' : '对方'
+      const from = has(e, 'violator') ? `${teamName(e.byTeam)} ${e.violator}` : teamName(e.byTeam)
+      const to = has(e, 'victim') ? `${opponent} ${e.victim}` : opponent
+      return crashDetails(e, `${from} 撞向 ${to}`, kind === 'botCrashUniqueSkipped')
+    }
+    case 'botPushedBot':
+    case 'botPushedBotSkipped': {
+      const text = `${bot(e, 'violator', e.violator)}推挤对方${bot(e, 'victim', e.victim)}`
+      return details(
+        text,
+        kind === 'botPushedBotSkipped' && '已忽略',
+        has(e, 'pushedDistance') && distance(e.pushedDistance),
+      )
+    }
+    case 'botHeldBallDeliberately':
+      return details('护球', has(e, 'duration') && seconds(e.duration))
+    case 'botTippedOver':
+      return '翻倒'
+    case 'botDroppedParts':
+      return '掉落零件'
+    case 'botTooFastInStop':
+      return details('停止状态超速', has(e, 'speed') && velocity(e.speed))
+    case 'defenderTooCloseToKickPoint':
+      return details('防守方离球过近', has(e, 'distance') && distance(e.distance))
+    case 'defenderInDefenseArea':
+      return details('非守门员禁区触球', has(e, 'distance') && `进入禁区 ${distance(e.distance)}`)
+    case 'multipleCards':
+      return '累计黄牌'
+    case 'multipleFouls':
+      return withReason('累计犯规', e.causedGameEvents.map(mapGameEventToText).join('、'))
+    case 'unsportingBehaviorMinor':
+      return withReason('轻微违反体育精神', e.reason)
+    case 'unsportingBehaviorMajor':
+      return withReason('严重违反体育精神', e.reason)
+    case 'boundaryCrossing':
+      return '将球踢出边界'
+    case 'penaltyKickFailed':
+      return withReason('点球失败', e.reason)
+    case 'challengeFlag':
+      return '提出判决挑战'
+    case 'challengeFlagHandled':
+      return e.accepted ? '判决挑战成功' : '判决挑战失败'
+    case 'emergencyStop':
+      return '紧急暂停'
+    case 'prepared':
+      return '双方准备就绪'
+    case 'indirectGoal':
+      return '间接任意球直接入门'
+    case 'chippedGoal':
+      return '挑射入门'
+    case 'kickTimeout':
+      return '任意球开出超时'
+    case 'attackerTouchedOpponentInDefenseArea':
+      return '在对方禁区内接触对方机器人'
+    case 'attackerTouchedOpponentInDefenseAreaSkipped':
+      return '在对方禁区内接触对方机器人（已忽略）'
+    case 'defenderInDefenseAreaPartially':
+      return '部分进入己方禁区后触球'
+    case 'multiplePlacementFailures':
+      return '多次放球失败'
+    default:
+      return '未知比赛事件'
+  }
 }

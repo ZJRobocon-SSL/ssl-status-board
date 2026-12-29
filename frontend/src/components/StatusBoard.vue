@@ -38,8 +38,10 @@ const statusMessage = computed(() => {
 })
 
 const nextCommandHtml = computed(() => {
-  const cmd = refereeStore.refereeMsg.nextCommand
-  if (!cmd) return ''
+  const msg = refereeStore.refereeMsg
+  // HALT is zero, also the protobuf default when nextCommand is absent.
+  if (!Object.prototype.hasOwnProperty.call(msg, 'nextCommand') || msg.nextCommand == null) return ''
+  const cmd = msg.nextCommand
   return `Next: ${mapCommandWithTeamToText(cmd)}`
 })
 

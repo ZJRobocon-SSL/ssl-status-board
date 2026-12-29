@@ -147,7 +147,7 @@ export const useRefereeStore = defineStore('referee', () => {
             case: 'unsportingBehaviorMinor',
             value: {
               byTeam: Team.YELLOW,
-              reason: 'Excessive celebration',
+              reason: '过度庆祝',
             },
           },
         },
@@ -197,7 +197,7 @@ export const useRefereeStore = defineStore('referee', () => {
             case: 'penaltyKickFailed',
             value: {
               byTeam: Team.BLUE,
-              reason: 'Keeper stopped the ball',
+              reason: '守门员扑出点球',
             },
           },
         },
@@ -286,7 +286,7 @@ export const useRefereeStore = defineStore('referee', () => {
             case: 'invalidGoal',
             value: {
               byTeam: Team.BLUE,
-              message: 'Ball never fully crossed goal line',
+              message: '球未整体越过球门线',
             },
           },
         },
@@ -511,7 +511,7 @@ export const useRefereeStore = defineStore('referee', () => {
             case: 'unsportingBehaviorMajor',
             value: {
               byTeam: Team.BLUE,
-              reason: 'Intentional damage to opponent',
+              reason: '故意损坏对方机器人',
             },
           },
         },
@@ -625,7 +625,7 @@ export const useRefereeStore = defineStore('referee', () => {
 
     return create(RefereeSchema, {
       sourceIdentifier: 'dev',
-      statusMessage: 'Vision Problems\nKeep calm and call a Vision Expert!',
+      statusMessage: '视觉系统异常\n请联系视觉系统负责人',
       yellow,
       blue,
       stage: 3,

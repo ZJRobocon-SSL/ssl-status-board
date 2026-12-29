@@ -1,15 +1,16 @@
 module github.com/RoboCup-SSL/ssl-status-board
 
-go 1.24.0
+go 1.25.0
 
-toolchain go1.25.1
+toolchain go1.27.4
 
 require (
-	github.com/RoboCup-SSL/ssl-go-tools v1.8.4
+	github.com/RoboCup-SSL/ssl-go-tools v1.12.0
 	github.com/gorilla/websocket v1.5.3
 )
 
 require (
-	golang.org/x/net v0.46.0 // indirect
-	golang.org/x/sys v0.37.0 // indirect
+	github.com/libp2p/go-reuseport v0.4.0 // indirect
+	golang.org/x/net v0.55.0 // indirect
+	golang.org/x/sys v0.45.0 // indirect
 )

@@ -1,18 +1,24 @@
 // Team logo utilities
 const knownLogos = new Set([
-  '浙江大学',
+  'zunoh-robotics',
   '浙江广厦建设职业技术大学',
-  '宁波大学',
-  '宁波工程学院',
-  '浙江工商大学',
-  '浙江水利水电学院',
-  '浙大城市学院',
-  '温州职业技术学院',
-  '浙大宁波理工学院',
-  '湖州师范大学',
   '浙江纺织服装职业技术学院',
+  'er-mannheim',
+  'tigerforce',
+  '宁波大学科学技术学院',
+  'spbunited',
   'zjunlict',
-  'spbunited'
+  '浙大宁波理工学院',
+  '浙江水利水电学院',
+  'robôcin',
+  'ri-one',
+  '宁波工程学院',
+  '浙大城市学院',
+  '浙江工商大学',
+  '湖州师范大学',
+  'n-r-g',
+  '宁波大学',
+  '浙江大学',
 ])
 
 export const normalizeTeamName = (value: string): string =>

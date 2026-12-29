@@ -1,20 +1,23 @@
-FROM node:22-alpine@sha256:cb3143549582cc5f74f26f0992cdef4a422b22128cb517f94173a5f910fa4ee7 AS build_node
+FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS build_node
 COPY frontend frontend
 WORKDIR frontend
 RUN npm install
 RUN npm run build
 
-FROM golang:1.24-alpine@sha256:fc2cff6625f3c1c92e6c85938ac5bd09034ad0d4bc2dfb08278020b68540dbb5 AS build_go
-ARG cmd=ssl-status-board
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build_go
+ARG BINARY_NAME=ssl-status-board
+ARG TARGETOS
+ARG TARGETARCH
 WORKDIR work
 COPY . .
 COPY --from=build_node frontend/dist frontend/dist
-RUN go install ./cmd/${cmd}
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-w -s" -o /app ./cmd/${BINARY_NAME}
 
 # Start fresh from a smaller image
-FROM alpine:3@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1
-ARG cmd=ssl-status-board
-COPY --from=build_go /go/bin/${cmd} /app
+FROM alpine:3@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+COPY --from=build_go /app /app
 USER 1000
 ENTRYPOINT ["/app"]
 CMD []
